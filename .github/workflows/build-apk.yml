@@ -54,6 +54,11 @@ jobs:
       - name: Sync web files
         run: npx cap sync android
 
+      - name: Use fixed signing key (so updates install over the previous version)
+        run: |
+          mkdir -p ~/.android
+          cp signing/smart-remplacement.keystore ~/.android/debug.keystore
+
       - name: Build debug APK
         working-directory: android
         run: |

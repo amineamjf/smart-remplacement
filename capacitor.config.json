@@ -1,6 +1,8 @@
 {
-  "appId": "com.smartremplacement.app",
+  "appId": "com.smartremplacement.terrain",
   "appName": "Smart Remplacement",
   "webDir": "www",
-  "android": { "allowMixedContent": true }
+  "android": {
+    "allowMixedContent": true
+  }
 }
