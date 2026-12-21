@@ -1,13 +1,16 @@
 /* Smart Remplacement — service worker (hors ligne)
    Pour forcer la mise à jour chez tous les utilisateurs : changez simplement VERSION. */
-const VERSION = 'sr-v9';
+const VERSION = 'sr-v10';
+/* Application Android (Capacitor) : la page est déjà embarquée dans l'APK donc toujours à jour.
+   Le service worker ne doit alors jamais servir une copie enregistrée de la page. */
+const NATIVE = self.location.hostname === 'localhost';
 const SHELL = VERSION + '-shell';
 const LIB = 'sr-libs'; /* moteur de lecture des numéros (Tesseract) : conservé entre les versions */
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches.open(SHELL)
-      .then(c => c.addAll(['./', './index.html']))
+      .then(c => NATIVE ? null : c.addAll(['./', './index.html']))
       .catch(() => {})
       .then(() => self.skipWaiting())
   );
@@ -16,7 +19,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== SHELL && k !== LIB).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== LIB && (NATIVE || k !== SHELL)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -28,7 +31,7 @@ self.addEventListener('fetch', e => {
 
   /* 1) La page de l'application : réseau d'abord (nouvelle version dès qu'il y a Internet),
         sinon la copie enregistrée (fonctionne sur le terrain sans réseau). */
-  if (url.origin === location.origin && (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html'))) {
+  if (!NATIVE && url.origin === location.origin && (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html'))) {
     e.respondWith(
       fetch(req)
         .then(res => {
