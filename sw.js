@@ -1,6 +1,6 @@
 /* Smart Remplacement — service worker (hors ligne)
    Pour forcer la mise à jour chez tous les utilisateurs : changez simplement VERSION. */
-const VERSION = 'sr-v8';
+const VERSION = 'sr-v9';
 const SHELL = VERSION + '-shell';
 const LIB = 'sr-libs'; /* moteur de lecture des numéros (Tesseract) : conservé entre les versions */
 
